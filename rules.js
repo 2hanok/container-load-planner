@@ -28,8 +28,8 @@ function processData(text){
   if(nd<LIM.D[0]||nd>LIM.D[1]||nw<LIM.W[0]||nw>LIM.W[1]||nq<LIM.Q[0]||nq>LIM.Q[1]){log.push({no,code:raw,kind:"제외",why:"범위 밖(직경 100~1500, 지폭 100~2000, 수량 1~100000)"});return}
   valid.push({no,key:code.toUpperCase(),d:nd,w:nw,q:nq,dt})});
  const m=new Map();
- valid.forEach(v=>{const e=m.get(v.key);if(!e){m.set(v.key,v)}else if(v.dt>e.dt){log.push({no:e.no,code:e.key,kind:"중복",why:"같은 제품코드, 확인일이 더 오래됨("+e.dt+") → "+v.dt+" 남김"});m.set(v.key,v)}else{log.push({no:v.no,code:v.key,kind:"중복",why:"같은 제품코드, "+(v.dt<e.dt?"확인일이 더 오래됨":"확인일 같음, 먼저 나온 줄 남김")})}});
- const list=[...m.values()].sort((a,b)=>b.d-a.d||(a.key<b.key?-1:a.key>b.key?1:0));
+ valid.forEach(v=>{const e=m.get(v.key);if(!e){m.set(v.key,v)}else if(v.dt<e.dt){log.push({no:e.no,code:e.key,kind:"중복",why:"같은 제품코드, 확인일이 더 오래됨("+e.dt+") → "+v.dt+" 남김"});m.set(v.key,v)}else{log.push({no:v.no,code:v.key,kind:"중복",why:"같은 제품코드, "+(v.dt<e.dt?"확인일이 더 오래됨":"확인일 같음, 먼저 나온 줄 남김")})}});
+ const list=[...m.values()].sort((a,b)=>a.d-b.d||(a.key<b.key?-1:a.key>b.key?1:0));
  const asOf=list.reduce((s,x)=>x.dt>s?x.dt:s,"");
  return {n:rows.length,x:log.filter(l=>l.kind=="제외").length,y:log.filter(l=>l.kind=="중복").length,k:list.length,list,log:log.sort((a,b)=>a.no-b.no),asOf}}
 
